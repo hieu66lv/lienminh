@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String?  @unique
+  passwordHash String
+  displayName  String?
+  avatar       String?
+  balance      Float    @default(0)
+  role         String   @default("USER")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+  reviews      Review[]
+  transactions Transaction[]
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  image       String?
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  accounts    Account[]
+}
+
+model Account {
+  id              Int      @id @default(autoincrement())
+  categoryId      Int
+  category        Category @relation(fields: [categoryId], references: [id])
+  title           String
+  description     String?
+  price           Float
+  status          String   @default("AVAILABLE")
+  riotName        String?
+  riotTag         String?
+  level           Int      @default(0)
+  rankedData      String?
+  championsCount  Int      @default(0)
+  skinsCount      Int      @default(0)
+  chromasCount    Int      @default(0)
+  iconsCount      Int      @default(0)
+  emotesCount     Int      @default(0)
+  companionsCount Int      @default(0)
+  arenasCount     Int      @default(0)
+  boomsCount      Int      @default(0)
+  profileIconId   Int      @default(1)
+  fullData        String?
+  loginEmail      String?
+  loginPassword   String?
+  images          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  soldAt          DateTime?
+  buyerId         String?
+  orders          Order[]
+  reviews         Review[]
+}
+
+model Order {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  accountId Int
+  account   Account  @relation(fields: [accountId], references: [id])
+  price     Float
+  status    String   @default("completed")
+  createdAt DateTime @default(now())
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  title     String?
+  image     String
+  link      String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Coupon {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  discount    Float
+  discountType String  @default("PERCENT")
+  maxUses     Int      @default(0)
+  usedCount   Int      @default(0)
+  minAmount   Float    @default(0)
+  isActive    Boolean  @default(true)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  accountId Int
+  account   Account  @relation(fields: [accountId], references: [id])
+  rating    Int      @default(5)
+  comment   String?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // TOPUP_CARD, TOPUP_BANK, PURCHASE
+  amount    Float
+  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  note      String?
+  cardType  String?
+  cardSerial String?
+  cardCode  String?
+  createdAt DateTime @default(now())
+}
